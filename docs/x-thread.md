@@ -15,6 +15,7 @@ What it does:
 - manage folders/tags
 - move recordings into folders
 - print short-lived audio URLs
+- download recording audio locally
 - read recording stats
 
 The practical loop:
@@ -31,6 +32,7 @@ Example:
 plaud-web batch-rename titles.json --dry-run
 plaud-web search VDI
 plaud-web move <recording_id> --folder-id <folder_id>
+plaud-web export-audio <recording_id> --output-dir exports
 ```
 
 This is intentionally conservative:

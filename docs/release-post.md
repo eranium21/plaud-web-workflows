@@ -12,6 +12,7 @@ So I built a small unofficial workflow CLI for Plaud Web:
 - manage folders/tags
 - move recordings into folders
 - print short-lived audio URLs for export workflows
+- download recording audio locally
 - read recording statistics
 
 The point is not to bypass Plaud. It is to make Plaud fit into a knowledge-work stack where recordings become durable context rather than forgotten audio files.

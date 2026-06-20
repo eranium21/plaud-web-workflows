@@ -2,7 +2,7 @@
 
 Unofficial Plaud Web workflow CLI for organizing your own Plaud recordings.
 
-Plaud is excellent at capture. The official CLI is useful for listing and importing recordings, but power-user organization still mostly happens manually in Plaud Web. This project adds a small workflow layer for account-owned recordings: rename, batch rename, search, folders, metadata inspection, and temporary audio URLs.
+Plaud is excellent at capture. The official CLI is useful for listing and importing recordings, but power-user organization still mostly happens manually in Plaud Web. This project adds a small workflow layer for account-owned recordings: rename, batch rename, search, folders, metadata inspection, temporary audio URLs, and local audio export.
 
 This is not an official Plaud project. It uses Plaud Web endpoints that may change without notice.
 
@@ -15,6 +15,7 @@ This is not an official Plaud project. It uses Plaud Web endpoints that may chan
 - List, create, and rename folders/tags.
 - Move recordings into folders or back to unfiled.
 - Print short-lived audio URLs for export workflows.
+- Download recording audio locally.
 - Read recording statistics.
 - List speaker labels when speaker cloud is enabled.
 
@@ -60,6 +61,9 @@ would rename 7f7f5009 -> 2026-06-19 Keynote
 
 $ plaud-web folders
 No rows.
+
+$ plaud-web export-audio 12e6b44bf9c1a75aa477af19fed5cd82 --output-dir exports
+saved exports/2026-06-19 Sprint Review.mp3 (18432912 bytes)
 ```
 
 ## Authentication
@@ -136,6 +140,14 @@ Temporary audio URL:
 
 ```bash
 plaud-web audio-url 12e6b44bf9c1a75aa477af19fed5cd82
+```
+
+Download audio:
+
+```bash
+plaud-web export-audio 12e6b44bf9c1a75aa477af19fed5cd82 --output-dir exports
+plaud-web export-audio 12e6b44bf9c1a75aa477af19fed5cd82 -o sprint-review.mp3 --force
+plaud-web export-audio 12e6b44bf9c1a75aa477af19fed5cd82 --opus --output-dir exports
 ```
 
 ## Safety

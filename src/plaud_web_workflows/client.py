@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -91,6 +92,23 @@ class PlaudWebClient:
 
     def patch(self, path: str, body: Any) -> Any:
         return self.request("PATCH", path, body)
+
+    def download_url(self, url: str, destination: Path) -> int:
+        request = urllib.request.Request(url, headers={"User-Agent": "plaud-web-workflows/0.1"})
+        try:
+            with self._opener(request, timeout=120) as response:
+                data = response.read()
+        except TypeError:
+            with self._opener(request) as response:
+                data = response.read()
+        except urllib.error.HTTPError as exc:
+            raise PlaudWebError(f"download failed: HTTP {exc.code}") from exc
+        except urllib.error.URLError as exc:
+            raise PlaudWebError(f"download failed: {exc.reason}") from exc
+
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(data)
+        return len(data)
 
 
 def require_ok(payload: Any) -> Any:

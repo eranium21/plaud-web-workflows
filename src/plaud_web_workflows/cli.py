@@ -7,6 +7,7 @@ import csv
 import datetime as dt
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -75,6 +76,44 @@ def read_batch_mapping(path: Path) -> dict[str, str]:
     return mapping
 
 
+def safe_filename(value: str, fallback: str) -> str:
+    name = value.strip() or fallback
+    name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", name)
+    name = re.sub(r"(?:\s*-\s*)+", " - ", name)
+    name = re.sub(r"\s+", " ", name).strip(" .")
+    return name.strip("- ")[:180] or fallback
+
+
+def audio_extension_from_url(url: str, *, opus: bool) -> str:
+    if opus:
+        return ".opus"
+    path = url.split("?", 1)[0].lower()
+    match = re.search(r"\.([a-z0-9]{2,5})$", path)
+    if match:
+        return f".{match.group(1)}"
+    return ".mp3"
+
+
+def resolve_audio_output_path(
+    *,
+    recording_id: str,
+    detail: dict[str, Any],
+    url: str,
+    output: Path | None,
+    output_dir: Path | None,
+    opus: bool,
+) -> Path:
+    extension = audio_extension_from_url(url, opus=opus)
+    if output is not None:
+        if output.exists() and output.is_dir():
+            output_dir = output
+        else:
+            return output
+    title = detail.get("data", {}).get("file_name") or detail.get("data", {}).get("filename") or recording_id
+    filename = f"{safe_filename(str(title), recording_id[:8])}{extension}"
+    return (output_dir or Path.cwd()) / filename
+
+
 def command_rename(client: PlaudWebClient, args: argparse.Namespace) -> None:
     payload = client.patch(
         f"/file/{args.recording_id}",
@@ -115,6 +154,27 @@ def command_audio_url(client: PlaudWebClient, args: argparse.Namespace) -> None:
     payload = require_ok(client.get(f"/file/temp-url/{args.recording_id}{suffix}"))
     url = payload.get("temp_url_opus") if args.opus else payload.get("temp_url")
     print(url if url else json.dumps(payload, ensure_ascii=False))
+
+
+def command_export_audio(client: PlaudWebClient, args: argparse.Namespace) -> None:
+    suffix = "?is_opus=1" if args.opus else ""
+    url_payload = require_ok(client.get(f"/file/temp-url/{args.recording_id}{suffix}"))
+    url = url_payload.get("temp_url_opus") if args.opus else url_payload.get("temp_url")
+    if not url:
+        raise PlaudWebError("Plaud did not return an audio URL for this recording.")
+    detail = require_ok(client.get(f"/file/detail/{args.recording_id}"))
+    output_path = resolve_audio_output_path(
+        recording_id=args.recording_id,
+        detail=detail,
+        url=url,
+        output=args.output,
+        output_dir=args.output_dir,
+        opus=args.opus,
+    )
+    if output_path.exists() and not args.force:
+        raise PlaudWebError(f"{output_path} already exists. Pass --force to overwrite.")
+    size = client.download_url(url, output_path)
+    print(f"saved {output_path} ({size} bytes)")
 
 
 def command_search(client: PlaudWebClient, args: argparse.Namespace) -> None:
@@ -222,6 +282,14 @@ def build_parser() -> argparse.ArgumentParser:
     audio.add_argument("recording_id")
     audio.add_argument("--opus", action="store_true")
     audio.set_defaults(func=command_audio_url)
+
+    export_audio = sub.add_parser("export-audio", help="Download recording audio to a local file.")
+    export_audio.add_argument("recording_id")
+    export_audio.add_argument("-o", "--output", type=Path, help="Output file path. If this is a directory, a safe title-based filename is used.")
+    export_audio.add_argument("--output-dir", type=Path, help="Directory for a safe title-based filename.")
+    export_audio.add_argument("--opus", action="store_true", help="Prefer OPUS audio when Plaud provides it.")
+    export_audio.add_argument("--force", action="store_true", help="Overwrite an existing output file.")
+    export_audio.set_defaults(func=command_export_audio)
 
     search = sub.add_parser("search", help="Search Plaud recordings and notes.")
     search.add_argument("query")

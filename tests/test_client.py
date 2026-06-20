@@ -1,4 +1,6 @@
 import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from plaud_web_workflows.client import PlaudWebClient
@@ -15,6 +17,8 @@ class FakeResponse:
         return False
 
     def read(self):
+        if isinstance(self.payload, bytes):
+            return self.payload
         return json.dumps(self.payload).encode("utf-8")
 
 
@@ -48,6 +52,18 @@ class PlaudWebClientTest(unittest.TestCase):
                 "https://api-euc1.plaud.ai/user/stat/file",
             ],
         )
+
+    def test_download_url_writes_bytes(self):
+        def opener(request, timeout=120):
+            return FakeResponse(b"audio")
+
+        client = PlaudWebClient("bearer abc", opener=opener)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "audio.mp3"
+            size = client.download_url("https://example.test/audio.mp3", path)
+
+            self.assertEqual(size, 5)
+            self.assertEqual(path.read_bytes(), b"audio")
 
 
 if __name__ == "__main__":
