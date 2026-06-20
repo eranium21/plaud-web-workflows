@@ -16,9 +16,13 @@ So I built a small unofficial workflow CLI for Plaud Web:
 
 The point is not to bypass Plaud. It is to make Plaud fit into a knowledge-work stack where recordings become durable context rather than forgotten audio files.
 
-Repo:
+Repo: https://github.com/eranium21/plaud-web-workflows
 
-https://github.com/eranium21/plaud-web-workflows
+Install:
+
+```bash
+pipx install git+https://github.com/eranium21/plaud-web-workflows.git
+```
 
 It is intentionally conservative: no permanent delete, no token dumps, no account-crossing behavior. Use it only with your own Plaud account and recordings.
 
@@ -31,4 +35,3 @@ plaud move <recording_id> --folder <folder_id>
 ```
 
 Capture is only half the workflow. Organization is where recordings become reusable knowledge.
-

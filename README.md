@@ -22,9 +22,17 @@ Destructive actions such as permanent delete are intentionally not implemented.
 
 ## Install
 
+With `pipx`:
+
+```bash
+pipx install git+https://github.com/eranium21/plaud-web-workflows.git
+```
+
 From a checkout:
 
 ```bash
+git clone https://github.com/eranium21/plaud-web-workflows.git
+cd plaud-web-workflows
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -e .
@@ -34,6 +42,24 @@ Then:
 
 ```bash
 plaud-web --help
+```
+
+## Quick Demo
+
+```bash
+$ plaud-web search VDI
+ID        TITLE                                              TYPE  SCORE
+--------  -------------------------------------------------  ----  -----
+7f7f5009  2026-06-19 VDI/VDE Agentic AI Keynote              1     48.5
+686efd78  2026-06-19 VDI/VDE Follow-Up - SharePoint Sandbox  1     48.3
+acffa0a0  2026-06-12 VDI/VDE Anette Hilbert Follow-Up        1     48.3
+
+$ plaud-web batch-rename titles.json --dry-run
+would rename 12e6b44b -> 2026-06-19 Sprint Review
+would rename 7f7f5009 -> 2026-06-19 Keynote
+
+$ plaud-web folders
+No rows.
 ```
 
 ## Authentication
